@@ -1,0 +1,57 @@
+﻿@model List<EShopp.Domain.Entities.Sale>
+
+@{
+    ViewData["Title"] = "All Sales";
+}
+
+<h2>All Sales</h2>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+
+@if (!Model.Any())
+{
+    <p class="text-muted">No sales found.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Sale ID</th>
+                <th>Order ID</th>
+                <th>Sale Date</th>
+                <th>Total Price</th>
+                <th>Items</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var sale in Model)
+            {
+                <tr>
+                    <td>@sale.Id</td>
+                    <td>@sale.OrderId</td>
+                    <td>@sale.SaleDate.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td><strong>@sale.Order?.TotalPrice ₼</strong></td>
+                    <td>
+                        @if (sale.Order?.OrderItems != null)
+                        {
+                            <ul class="list-unstyled">
+                                @foreach (var item in sale.Order.OrderItems)
+                                {
+                                    <li>@item.Product?.Name - @item.Quantity x @item.UnitPrice ₼</li>
+                                }
+                            </ul>
+                        }
+                        else
+                        {
+                            <span class="text-muted">No items</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

@@ -1,0 +1,21 @@
+﻿<form asp-action="CreateOrder" method="post">
+    @foreach (var product in ViewBag.Products)
+    {
+        <div class="row mb-2">
+            <div class="col-6">
+                <label>@product.Text</label>
+            </div>
+            <div class="col-3">
+                <input type="number"
+                       name="productQuantities[@product.Value]"
+                       value="0"
+                       min="0"
+                       class="form-control" />
+            </div>
+        </div>
+    }
+
+    <button type="submit" class="btn btn-success mt-2">
+        Create Order
+    </button>
+</form>

@@ -1,0 +1,96 @@
+﻿@model List<EShopp.Domain.Entities.Order>
+
+@{
+    ViewData["Title"] = "All Orders";
+    var saleService = Context.RequestServices.GetService<EShopp.Aplication.Abstacts.ISaleService>();
+    var allSales = await saleService.GetAllSalesAsync();
+    var soldOrderIds = allSales.Select(s => s.OrderId).ToList();
+}
+
+<h2>All Orders</h2>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+}
+
+@if (!Model.Any())
+{
+    <p class="text-muted">No orders found.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Order ID</th>
+                <th>Total Price</th>
+                <th>Status</th>
+                <th>Items</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var order in Model)
+            {
+                var isSold = soldOrderIds.Contains(order.Id);
+
+                <tr>
+                    <td>@order.Id</td>
+                    <td>@order.TotalPrice ₼</td>
+                    <td>
+                        @if (isSold)
+                        {
+                            <span class="badge bg-success">Sold</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning">Pending</span>
+                        }
+                    </td>
+                    <td>
+                        <ul class="list-unstyled">
+                            @foreach (var item in order.OrderItems)
+                            {
+                                <li>@item.Product.Name - @item.Quantity x @item.UnitPrice ₼</li>
+                            }
+                        </ul>
+                    </td>
+                    <td>
+                        @if (!isSold)
+                        {
+                            <div class="btn-group" role="group">
+                                <!-- BUY button -->
+                                <form asp-action="BuyOrder" method="post" style="display:inline;">
+                                    <input type="hidden" name="id" value="@order.Id" />
+                                    <button type="submit" class="btn btn-success btn-sm"
+                                            onclick="return confirm('Bu orderi almaq istədiyinizə əminsiniz?')">
+                                        Buy
+                                    </button>
+                                </form>
+
+                                <!-- DELETE button -->
+                                <form asp-action="DeleteOrder" method="post" style="display:inline; margin-left:5px;">
+                                    <input type="hidden" name="id" value="@order.Id" />
+                                    <button type="submit" class="btn btn-danger btn-sm"
+                                            onclick="return confirm('Bu orderi silmək istədiyinizə əminsiniz?')">
+                                        Delete
+                                    </button>
+                                </form>
+                            </div>
+                        }
+                        else
+                        {
+                            <span class="text-muted">Already sold</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
